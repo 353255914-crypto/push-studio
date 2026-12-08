@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>影视 Push 工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23e8452c%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2216%22 text-anchor=%22middle%22 fill=%22white%22%3EP%3C/text%3E%3C/svg%3E" />
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--line:#e5e7eb;--text:#1f2329;--sub:#646a73;--mute:#8f959e;
+  --brand:#e8452c;--brand-soft:#fdeeea;--ok:#16a34a;--warn:#d97706;--err:#dc2626;
+  --solemn:#475569;--neutral:#2563eb;--hype:#e8452c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+header{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;font-weight:700}
+header h1 b{color:var(--brand)}
+.mode{font-size:12px;padding:2px 10px;border-radius:999px;background:#f1f5f9;color:var(--sub)}
+.mode.llm{background:#ecfdf5;color:var(--ok)}
+.sp{flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:8px;padding:6px 14px}
+button:hover{border-color:#c9cdd4}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+button.primary:hover{filter:brightness(.95)}
+button.ghost{border-color:transparent;background:transparent;color:var(--sub)}
+button:disabled{opacity:.5;cursor:not-allowed}
+main{display:grid;grid-template-columns:420px 1fr 300px;gap:16px;padding:16px 24px;max-width:1600px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h2 small{font-weight:400;color:var(--mute);font-size:12px}
+textarea,input,select{font:inherit;color:var(--text);width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--brand)}
+#src{height:260px;resize:vertical}
+.row{display:flex;gap:10px;margin-top:12px}
+.row>*{flex:1}
+.dir{margin:0 0 12px;padding:10px 12px;border:1px solid var(--brand);border-radius:10px;background:var(--brand-soft)}
+.dir-in{display:flex;gap:8px}.dir-in input{flex:1;background:#fff}.dir-in button{white-space:nowrap}
+.dir-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dir-quick span{font-size:12px;padding:2px 9px;border:1px dashed var(--line);border-radius:999px;background:#fff;cursor:pointer;color:var(--sub)}
+.dir-quick span:hover{border-color:var(--brand);color:var(--brand)}
+.dir-on{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px;color:var(--sub);align-items:center}
+.dir-on .t{background:var(--brand);color:#fff;border-radius:999px;padding:2px 4px 2px 10px;display:inline-flex;align-items:center;gap:4px}
+.dir-on .t b{cursor:pointer;font-weight:400;padding:0 6px;border-radius:999px}.dir-on .t b:hover{background:rgba(255,255,255,.25)}
+.dir-on .ok{color:var(--mute)}
+label.f{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;background:#fff;user-select:none}
+.chip.on{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.detect{margin-top:10px;font-size:12px;color:var(--sub);min-height:20px}
+.detect b{color:var(--text)}
+.actions{display:flex;gap:8px;margin-top:14px}
+.actions .primary{flex:1;padding:10px}
+.facts{margin:0 0 12px;padding:10px 12px;background:#fafbfc;border:1px dashed var(--line);border-radius:8px;font-size:12px;color:var(--sub)}
+.facts ul{margin:4px 0 0;padding-left:18px}
+.res-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.tag{font-size:12px;padding:1px 8px;border-radius:4px;color:#fff}
+.tag.solemn{background:var(--solemn)}.tag.remember{background:#8b5cf6}.tag.neutral{background:var(--neutral)}.tag.hype{background:var(--hype)}
+.tag.type{background:#f1f5f9;color:var(--text)}
+.item{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;display:grid;grid-template-columns:1fr 250px;gap:14px;transition:border-color .15s}
+.item:hover{border-color:#c9cdd4}
+.item.bad{border-color:#fecaca;background:#fffafa}
+.fld{position:relative;margin-bottom:8px}
+.fld .lab{font-size:12px;color:var(--mute);display:flex;justify-content:space-between}
+.fld input{font-size:15px}
+.fld.main input{font-weight:700}
+.cnt.ok{color:var(--ok)}.cnt.over{color:var(--err);font-weight:700}
+.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.meta .iss{color:var(--err)}
+.meta button{padding:2px 10px;font-size:12px}
+/* 手机通知预览 */
+.phone{background:linear-gradient(160deg,#dfe6f3,#f3e8e3);border-radius:14px;padding:10px}
+.noti{background:rgba(255,255,255,.88);border-radius:12px;padding:8px 10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.noti .app{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute)}
+.noti .ic{width:16px;height:16px;border-radius:4px;background:var(--brand);color:#fff;font-size:10px;display:grid;place-items:center;font-weight:700}
+.noti .t{font-weight:700;font-size:13.5px;margin-top:3px;line-height:1.4;word-break:break-all}
+.noti .s{font-size:12.5px;color:#3b3f45;line-height:1.45;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{color:var(--mute);text-align:center;padding:60px 10px}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:6px}
+.side h3{font-size:13px;margin:14px 0 6px}
+.side h3:first-child{margin-top:0}
+.guide{font-size:12px;color:var(--sub);max-height:360px;overflow:auto;padding-right:4px}
+.guide div{padding:6px 0;border-bottom:1px dashed var(--line)}
+.guide b{color:var(--text)}
+.hist{max-height:320px;overflow:auto}
+.hist .h{padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;font-size:12px}
+.hist .h:hover{border-color:var(--brand)}
+.hist .h b{display:block;font-size:13px}
+.hist .h span{color:var(--mute)}
+.loading{display:flex;align-items:center;gap:10px;color:var(--sub);padding:40px;justify-content:center}
+.spin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1f2329;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+dialog{border:none;border-radius:12px;padding:20px;width:480px;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+dialog::backdrop{background:rgba(0,0,0,.3)}
+dialog h3{margin:0 0 12px}
+dialog .f{margin-top:10px}
+dialog p{font-size:12px;color:var(--mute);margin:4px 0 0}
+@media (max-width:1200px){main{grid-template-columns:1fr}.item{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>影视 <b>Push</b> 工作台</h1>
+  <span id="mode" class="mode">检测中…</span>
+  <div class="sp"></div>
+  <button class="ghost" id="btnExport">导出全部</button>
+  <button id="btnSettings">设置</button>
+</header>
+
+<main>
+  <!-- 左：输入 -->
+  <section class="card">
+    <h2>资讯 / 事件 <small>粘贴原文，或用几句话讲清楚</small></h2>
+    <textarea id="src" placeholder="例：粘贴一段新闻稿，或直接描述——&#10;某电影今日官宣定档春节档，由某导演执导、某某主演，讲述……预售首日票房已破 5000 万。"></textarea>
+
+
+    <div style="margin-top:12px">
+      <label class="f">Push 类型（默认自动识别）</label>
+      <div class="chips" id="typeChips"></div>
+      <div class="detect" id="detect"></div>
+    </div>
+
+    <div style="margin-top:6px">
+      <label class="f">语气</label>
+      <div class="chips" id="toneChips"></div>
+    </div>
+
+    <div class="row">
+      <div><label class="f">候选条数</label>
+        <select id="count"><option>3</option><option selected>5</option><option>8</option></select></div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="btnGen">生成 Push（⌘/Ctrl + Enter）</button>
+      <button id="btnClear">清空</button>
+    </div>
+  </section>
+
+  <!-- 中：结果 -->
+  <section class="card">
+    <div class="res-head">
+      <h2 style="margin:0">候选 Push</h2>
+      <span id="resTags"></span>
+      <div class="sp"></div>
+      <button class="ghost" id="btnFix" style="display:none">一键修正字数</button>
+      <button class="ghost" id="btnPrev" style="display:none">上一批</button>
+      <button class="ghost" id="btnMore" style="display:none">再来一批</button>
+    </div>
+    <div class="dir">
+      <div class="dir-in">
+        <input id="dirInput" placeholder="随时提 Push 方向，回车即按新方向重写。如：重点突出一下演员 / 重点强调首播破3000万 / 多写演技 / 别写片名" />
+        <button class="primary" id="dirSend">调整方向</button>
+      </div>
+      <div class="dir-quick" id="dirQuick"></div>
+      <div class="dir-on" id="dirOn"></div>
+    </div>
+    <div id="facts"></div>
+    <div id="results">
+      <div class="empty"><b>还没有内容</b>左侧粘贴资讯后点生成。主标题 ≤16 字；副标题 28–40 字、讲清事件并以 &gt;&gt; 结尾，会实时校验。</div>
+    </div>
+  </section>
+
+  <!-- 右：规范与历史 -->
+  <aside class="card side">
+    <h3>写法速查</h3>
+    <div class="guide" id="guide"></div>
+    <h3 style="display:flex;justify-content:space-between">历史记录 <button class="ghost" id="btnClearHist" style="padding:0;font-size:12px">清空</button></h3>
+    <div class="hist" id="hist"></div>
+  </aside>
+</main>
+
+<dialog id="dlg">
+  <h3>设置</h3>
+  <div class="f"><label class="f">字数口径：英文 / 数字（半角）每个计</label>
+    <select id="sHalf"><option value="0.5">0.5 字（推荐，接近手机显示宽度）</option><option value="1">1 字</option></select></div>
+  <div class="f"><label class="f">副标题结尾 &gt;&gt; 是否计入 40 字</label>
+    <select id="sTail"><option value="1">计入（更保守）</option><option value="0">不计入</option></select></div>
+  <hr style="border:none;border-top:1px solid var(--line);margin:16px 0" />
+  <b style="font-size:13px">接入大模型</b> <span id="sState" style="font-size:12px;color:var(--mute)"></span>
+  <p>选一个服务商，填入 API Key → 保存并测试。Key 保存在运行本工具那台电脑的 config.json 里，不会发到浏览器或别处。</p>
+  <div class="f"><label class="f">服务商</label>
+    <select id="sProvider">
+      <option value="local">本地模型 Ollama（免 Key、免费）</option>
+      <option value="deepseek">DeepSeek（推荐，中文好、便宜）</option>
+      <option value="hunyuan">腾讯混元</option>
+      <option value="qwen">阿里通义千问</option>
+      <option value="kimi">Moonshot Kimi</option>
+      <option value="doubao">字节豆包（火山方舟）</option>
+      <option value="openai">OpenAI</option>
+      <option value="custom">其他（兼容 OpenAI 接口）</option>
+    </select>
+    <p id="sHint"></p><p id="sNote" style="font-size:12px;color:var(--mute)"></p></div>
+  <div class="f"><label class="f">API Key</label><input id="sKey" type="password" placeholder="sk-..." autocomplete="off" /></div>
+  <div class="f"><label class="f">模型名</label><input id="sModel" placeholder="deepseek-chat" /></div>
+  <div class="f"><label class="f">接口地址</label><input id="sBase" placeholder="https://api.deepseek.com/v1" /></div>
+  <div id="sResult" style="font-size:12px;margin-top:10px;min-height:18px"></div>
+  <div class="actions"><button class="primary" id="sSave">保存并测试</button><button id="sClearLLM">断开模型</button><button id="sCancel">关闭</button></div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
